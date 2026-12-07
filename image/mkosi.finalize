@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MPL-2.0
+#
+# Last step before the root filesystem is sealed into erofs.
+
+set -euo pipefail
+
+# An empty /etc/machine-id: not a first boot, and systemd overmounts a
+# transient ID at boot. mkosi leaves "uninitialized", which on a read-only
+# /etc would make every boot a first boot (machine-id(5), "First Boot
+# Semantics").
+: >"$BUILDROOT/etc/machine-id"
+
+# Compatibility links for the Unix paths bnix replaces (docs/decisions.md,
+# D22): software that assumes /home/$USER or mounts on /mnt keeps working.
+# Relative, like the base's own /bin -> usr/bin.
+ln -s Users "$BUILDROOT/home"
+ln -s Volumes "$BUILDROOT/mnt"

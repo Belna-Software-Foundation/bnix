@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
+# `unwrap`/`expect` are denied outside tests (CLAUDE.md, code conventions).
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true

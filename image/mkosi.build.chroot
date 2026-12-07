@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MPL-2.0
+#
+# Build the bnix binaries that ship in the image and install them into
+# $DESTDIR. Runs chrooted in the image with the build overlay (gcc) on top,
+# so everything links against the image's glibc, never the host's.
+#
+# The Makefile mounts the toolchain pinned in rust-toolchain.toml at
+# $SRCDIR/rust and the repository at $SRCDIR/bnix. There is no network
+# here: builds are --offline and --locked.
+
+set -euo pipefail
+
+# Print a message to stderr and exit.
+die() {
+  echo "mkosi.build.chroot: $*" >&2
+
+  exit 1
+}
+
+rust="$SRCDIR/rust"
+src="$SRCDIR/bnix"
+
+[[ -x "$rust/bin/cargo" ]] ||
+  die "no Rust toolchain at $rust; build the image with 'make image'"
+[[ -n "${BUILDDIR:-}" ]] || die "no build directory; use 'make image'"
+
+export PATH="$rust/bin:$PATH"
+export CARGO_HOME="$BUILDDIR/cargo-home"
+export CARGO_TARGET_DIR="$BUILDDIR/target"
+
+cd "$src"
+
+cargo build --release --locked --offline -p bootcheck
+
+install -D -m 0755 "$CARGO_TARGET_DIR/release/bootcheck" \
+  "$DESTDIR/System/Library/Tests/bootcheck"

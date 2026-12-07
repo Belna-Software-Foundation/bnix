@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MPL-2.0
+NAME="bnix"
+PRETTY_NAME="bnix initrd"
+ID=bnix
+VERSION_ID=0

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MPL-2.0
+# The pinned toolchain. Host `cargo` runs and the image build both use it:
+# the Makefile resolves this file's sysroot and mounts it into the build.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

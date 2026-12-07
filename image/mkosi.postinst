@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MPL-2.0
+#
+# Runs after packages, the build output and the extra trees are installed,
+# while the package database still exists. Creates the bnix layout and
+# records the base's package list, in the image and next to the output.
+
+set -euo pipefail
+
+# The bnix tree and the empty mount points of the writable hierarchy
+# (docs/decisions.md, D10). The base provides /usr, /bin, /lib and /etc.
+layout=(
+  System
+  System/Applications
+  System/Library
+  System/Library/Base
+  System/Library/Services
+  System/Library/Tests
+  Applications
+  Library
+  Users
+  Volumes
+)
+
+for d in "${layout[@]}"; do
+  install -d -m 0755 "$BUILDROOT/$d"
+done
+
+# `name version` per installed package, sorted. Read straight from the
+# package database, which mkosi deletes after this step.
+db="$BUILDROOT/var/lib/pacman/local"
+list="$BUILDROOT/System/Library/Base/packages"
+
+[[ -d "$db" ]] || {
+  echo "mkosi.postinst: no package database at $db" >&2
+
+  exit 1
+}
+
+for desc in "$db"/*/desc; do
+  name=""
+  version=""
+
+  while IFS= read -r line; do
+    case "$line" in
+      %NAME%) IFS= read -r name ;;
+      %VERSION%) IFS= read -r version ;;
+    esac
+  done <"$desc"
+
+  echo "$name $version"
+done | LC_ALL=C sort >"$list"
+
+cp "$list" "$OUTPUTDIR/bnix-${PROFILES:-none}.packages"

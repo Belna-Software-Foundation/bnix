@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MPL-2.0
+# Runs bootcheck once the system is up and powers off either way. The host
+# harness reads the verdict line from the serial console.
+[Unit]
+Description=bnix boot test
+After=multi-user.target
+SuccessAction=poweroff
+FailureAction=poweroff
+
+[Service]
+Type=oneshot
+ExecStart=/System/Library/Tests/bootcheck
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/console

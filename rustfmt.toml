@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
+# House style: 2-space indents, 80 columns.
+tab_spaces = 2
+max_width = 80
